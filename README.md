@@ -1,48 +1,65 @@
-# Advanced jQuery Email Address Validator by Mailgun
+# Home Automation — Sonos + Lutron Control
 
-Given an arbitrary address, [Mailgun](http://www.mailgun.com) will validate the address based on:
-* Syntax checks (RFC defined grammar)
-* DNS validation
-* Spell checks
-* Email Service Provider (ESP) specific local-part grammar (if available)
+A mobile-friendly web app to control Sonos speakers and Lutron RadioRA lights from anywhere.
 
-## How to use the email validator on your form
+## Architecture
 
-1. Include jQuery
-2. Include mailgun_validator.js
-3. [Sign up](https://mailgun.com/signup) for a Mailgun account and insert your public API key
-4. Attach mailgun_validator() function to the email field you want validated
-5. Decide what should happen for valid emails, invalid emails and suggestions
-
-Attaching to a form field:
-```Javascript
-   $('jquery_selector').mailgun_validator({
-       api_key: 'api-key',
-       in_progress: in_progress_callback, // called when request is made to validator
-       success: success_callback,         // called when validator has returned
-       error: validation_error,           // called when an error reaching the validator has occured
-   });
+```
+Web App (React PWA)  ←→  Cloud Relay (Node.js)  ←→  Home Bridge (Node.js)  ←→  Sonos / Lutron
 ```
 
-Sample JSON in success callback:
-```JSON
- {
-     "is_valid": true,
-     "parts": {
-         "local_part": "john.smith@example.com",
-         "domain": "example.com",
-         "display_name": ""
-     },
-     "address": "john.smith@example.com",
-     "did_you_mean": null
- }
+Three components in a TypeScript monorepo:
+
+- **`shared/`** — Shared types and WebSocket protocol definitions
+- **`server/`** — Cloud relay that routes messages between web clients and the home bridge
+- **`bridge/`** — Runs on your home network, talks directly to Sonos (UPnP) and Lutron (LIP/LEAP)
+- **`web/`** — React + Vite mobile-first PWA with real-time device controls
+
+## Quick Start
+
+```bash
+npm install
+npm run build
+
+# Terminal 1: Start the relay server
+npm run dev:server
+
+# Terminal 2: Start the home bridge (on the same network as your devices)
+npm run dev:bridge
+
+# Terminal 3: Start the web app
+npm run dev:web
 ```
 
-## Demo
+## Configuration
 
-http://mailgun.github.io/validator-demo/
+Copy `.env.example` to create `.env` files in each package:
 
-## More information
+**bridge/.env**
+```env
+RELAY_URL=ws://localhost:3001
+BRIDGE_SECRET=dev-secret
+LUTRON_HOST=192.168.1.100
+LUTRON_PROTOCOL=lip
+```
 
-* [Validator API Docs](http://documentation.mailgun.com/api-email-validation.html)
-* [Mailgun Blog Announcement](http://blog.mailgun.com/post/free-email-validation-api-for-web-forms/)
+**server/.env**
+```env
+BRIDGE_SECRET=dev-secret
+PORT=3001
+```
+
+**web/.env**
+```env
+VITE_RELAY_URL=ws://localhost:3001
+```
+
+## Lutron Device Configuration
+
+Register Lutron devices via the `LUTRON_DEVICES` env var in `bridge/.env`:
+
+```env
+LUTRON_DEVICES=[{"integrationId":2,"name":"Living Room","zone":"Main Floor","deviceType":"dimmer"},{"integrationId":3,"name":"Kitchen","zone":"Main Floor","deviceType":"switch"}]
+```
+
+Integration IDs come from your Lutron integration report.

@@ -1,0 +1,9 @@
+{
+  "name": "Home Control",
+  "short_name": "HomeCtrl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "description": "Control Sonos and Lutron from anywhere"
+}

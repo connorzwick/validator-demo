@@ -1,0 +1,20 @@
+{
+  "name": "home-automation",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "server",
+    "bridge",
+    "web"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "build:shared": "npm run build -w shared",
+    "build:server": "npm run build -w server",
+    "build:bridge": "npm run build -w bridge",
+    "build:web": "npm run build -w web",
+    "dev:server": "npm run dev -w server",
+    "dev:bridge": "npm run dev -w bridge",
+    "dev:web": "npm run dev -w web"
+  }
+}
